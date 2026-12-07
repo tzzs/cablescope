@@ -185,12 +185,13 @@ enum UpdateChecker {
                               latest: String,
                               locale: Locale,
                               channel: InstallChannel) -> UpdateDialogContent {
-        let message = String(format: AppLocalization.string("发现新版本 %@", locale: locale), latest)
+        let message = AppLocalization.format("发现新版本 %@", locale: locale, latest)
         let currentLabel = current ?? AppLocalization.string("开发版", locale: locale)
-        var informative = String(format: AppLocalization.string("当前版本：%@", locale: locale), currentLabel)
+        var informative = AppLocalization.format("当前版本：%@", locale: locale, currentLabel)
         if let command = channel.upgradeCommand {
-            let template = AppLocalization.string("通过 Homebrew 安装，请在终端运行：\n%@", locale: locale)
-            informative += "\n\n" + String(format: template, command)
+            informative += "\n\n" + AppLocalization.format("通过 Homebrew 安装，请在终端运行：\n%@",
+                                                            locale: locale,
+                                                            command)
         }
         let primaryButtonTitle = channel.upgradeCommand != nil
             ? AppLocalization.string("拷贝命令", locale: locale)

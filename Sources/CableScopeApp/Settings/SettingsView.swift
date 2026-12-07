@@ -54,8 +54,8 @@ private struct GeneralSettingsTab: View {
                     try LaunchAtLogin.setEnabled(newValue)
                     launchError = nil
                 } catch {
-                    let template = AppLocalization.string("无法更改登录项：%@", locale: locale)
-                    launchError = String(format: template, error.localizedDescription)
+                    launchError = AppLocalization.format("无法更改登录项：%@", locale: locale,
+                                                       error.localizedDescription)
                 }
                 launchState = LaunchAtLogin.state
             }

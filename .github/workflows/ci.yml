@@ -30,6 +30,11 @@ jobs:
         # 混着中文而全程绿灯。这一步就是那个缺失的报错点。
         run: ./scripts/check_localization.py
 
+      - name: Check repo contracts
+        # 这些规则原先写在 AGENTS.md 的散文里，靠 review 记忆维持。每条规则都做过
+        # "制造违规 → 检查必须失败"的变异证明，散文已删除。
+        run: python3 scripts/check_contracts.py
+
       - name: Build (debug)
         run: swift build
 
@@ -68,7 +73,7 @@ jobs:
       - name: Check PR title
         # 本仓库用 merge commit 合并，PR 标题会原样进入 main 历史；release-please
         # 解析不了非 conventional 标题时会静默丢弃整个 PR 且 job 依旧报 success
-        # （v0.6.0 实际踩过，详见 AGENTS.md「Release process」）。在这里提前拦截，
+        # （v0.6.0 实际踩过，详见 AGENTS.md「Release」）。在这里提前拦截，
         # 作者改个标题就行，不用事后补提交。type 接受任意单词（如 design），
         # 与 scripts/check_conventional_commits.sh 同一语义。
         env:

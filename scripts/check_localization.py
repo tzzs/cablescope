@@ -2,7 +2,7 @@
 """强制"中文文案必须有英文译文"：扫描各模块源码里的中文字符串字面量，
 比对该模块 `Resources/en.lproj/Localizable.strings` 的 key 集合，缺一条就失败。
 
-存在的理由（见 AGENTS.md「本地化」）：本地化断链**不会报任何错**——SwiftUI 的
+存在的理由（见 AGENTS.md「Localization」）：本地化断链**不会报任何错**——SwiftUI 的
 `Text(LocalizedStringKey)` 与 `KitLocalization`/`AppLocalization` 查表落空时一律安全
 回退成 key 本身，也就是中文原文。于是英文界面里零星混着中文，编译、测试、打包
 全程绿灯。人工 review 记不住每条新文案，这里把它变成 CI 能强制执行的检查。

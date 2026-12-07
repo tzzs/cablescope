@@ -1,11 +1,16 @@
 # Wrapper around CableScope's common dev commands. Full command/argument details
-# live in the "Commands" section of AGENTS.md — this just shortcuts the ones
-# typed most often, without duplicating subcommand specifics.
+# live in the "Checks" table of AGENTS.md — this just shortcuts the ones typed
+# most often, without duplicating subcommand specifics.
 
-.PHONY: help build test coverage test-kit test-cli run-cli run-app bundle bundle-release open xcodegen clean
+.PHONY: help check build test coverage test-kit test-cli run-cli run-app bundle bundle-release open xcodegen clean
 
 help: ## List all available commands
 	@grep -E '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
+
+check: ## Run the static checks CI runs (layering, localization, contracts)
+	./scripts/check_layering.sh
+	python3 scripts/check_localization.py
+	python3 scripts/check_contracts.py
 
 build: ## Build CableKit / CableScopeCLI / CableScopeApp
 	swift build

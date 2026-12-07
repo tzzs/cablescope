@@ -39,7 +39,7 @@ while read -r sha parents; do
     fi
   fi
   if ! [[ "$subject" =~ $pattern ]]; then
-    printf '::error::提交 %s（「%s」）不是 Conventional Commits 格式。release-please 会静默丢弃它，release PR 不会生成。恢复方式：把 PR 标题改成 <type>(<scope>): <描述> 后重合并，或追加一个 conventional 格式的空提交（git commit --allow-empty）推送。规范见 AGENTS.md「Commit messages」。\n' "${sha:0:7}" "$subject"
+    printf '::error::提交 %s（「%s」）不是 Conventional Commits 格式。release-please 会静默丢弃它，release PR 不会生成。恢复方式：把 PR 标题改成 <type>(<scope>): <描述> 后重合并，或追加一个 conventional 格式的空提交（git commit --allow-empty）推送。规范见 AGENTS.md「PR checklist」。\n' "${sha:0:7}" "$subject"
     bad=1
   fi
 done < <(git log "${log_args[@]}")
