@@ -29,9 +29,9 @@ enum NotificationComposer {
         switch event {
         case .sessionConnected(let sessionID):
             guard let session = snapshot.sessions.first(where: { $0.id == sessionID }) else { return nil }
-            let template = AppLocalization.string("已连接 %@", locale: locale)
             return NotificationDraft(
-                title: String(format: template, session.shortPortLabel(locale: locale)),
+                title: AppLocalization.format("已连接 %@", locale: locale,
+                                              session.shortPortLabel(locale: locale)),
                 body: connectBody(session: session, port: port(session), locale: locale),
                 thread: sessionID)
 
@@ -40,8 +40,8 @@ enum NotificationComposer {
             // 取不到就只说"线缆已断开"，不编造端口。
             let body: String
             if let session = previousSessions[sessionID] {
-                let template = AppLocalization.string("%@ 已断开", locale: locale)
-                body = String(format: template, session.shortPortLabel(locale: locale))
+                body = AppLocalization.format("%@ 已断开", locale: locale,
+                                              session.shortPortLabel(locale: locale))
             } else {
                 body = ""
             }
@@ -61,17 +61,17 @@ enum NotificationComposer {
 
         case .usbSpeedUpgraded(let sessionID, let speed):
             guard let session = snapshot.sessions.first(where: { $0.id == sessionID }) else { return nil }
-            let template = AppLocalization.string("%@ 协商速率提升", locale: locale)
             return NotificationDraft(
-                title: String(format: template, session.shortPortLabel(locale: locale)),
+                title: AppLocalization.format("%@ 协商速率提升", locale: locale,
+                                              session.shortPortLabel(locale: locale)),
                 body: "\(speed.generation) \(speed.label)",
                 thread: sessionID)
 
         case .ratingUpgraded(let sessionID, let dimension):
             guard let session = snapshot.sessions.first(where: { $0.id == sessionID }) else { return nil }
-            let template = AppLocalization.string("%@ 线缆评级提升", locale: locale)
             return NotificationDraft(
-                title: String(format: template, session.shortPortLabel(locale: locale)),
+                title: AppLocalization.format("%@ 线缆评级提升", locale: locale,
+                                              session.shortPortLabel(locale: locale)),
                 body: dimension.localizedDescription(locale: locale),
                 thread: sessionID)
         }
@@ -80,8 +80,8 @@ enum NotificationComposer {
     /// 开始充电时附上 PD 合同功率（比电池侧功率稳定：后者随电池状态与系统负载波动）。
     private static func chargingBody(_ power: PowerSnapshot?, locale: Locale) -> String {
         guard let contract = power?.pdContract else { return "" }
-        let template = AppLocalization.string("PD 合同 %lldW", locale: locale)
-        return String(format: template, Int(contract.watts.rounded()))
+        return AppLocalization.format("PD 合同 %lldW", locale: locale,
+                                      Int(contract.watts.rounded()))
     }
 
     /// 连接后的正文：端口头条 → 会话最高速率 → "端口无设备"，三级兜底。

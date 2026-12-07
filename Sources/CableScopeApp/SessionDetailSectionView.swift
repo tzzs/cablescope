@@ -258,7 +258,8 @@ struct SessionDetailSectionView: View {
     /// VID 的十六进制展示形式，如 "0x05AC"（十六进制数字本身不涉及语言，不用翻译；
     /// internal 便于单测）。
     static func hexLabel(_ vendorID: UInt32) -> String {
-        String(format: "0x%04X", vendorID)
+        let hex = String(vendorID, radix: 16, uppercase: true)
+        return "0x" + String(repeating: "0", count: max(0, 4 - hex.count)) + hex
     }
 
     /// 传输能力缩写 → 中文标签。

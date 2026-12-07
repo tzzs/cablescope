@@ -34,7 +34,7 @@ check_pattern '\bProcess\(\)' \
     "CableKit 之外直接创建 Process()"
 
 if [ "$violations" -gt 0 ]; then
-    echo "以上访问必须封装进 Sources/CableKit 的 Service（见 AGENTS.md「架构：分层规则」）。"
+    echo "以上访问必须封装进 Sources/CableKit 的 Service（见 AGENTS.md「Architecture」）。"
     exit 1
 fi
 
