@@ -57,6 +57,9 @@ jobs:
       - name: Swift release build
         run: swift build -c release
 
+      - name: Install xcodegen
+        run: brew install xcodegen
+
       # bundle_app.sh 产出 build/CableScope.app；
       # APP_VERSION 注入 Info.plist；CODESIGN_IDENTITY 来自 secrets，
       # 缺失时脚本跳过签名，产出未签名 bundle（不失败）。
@@ -87,6 +90,29 @@ jobs:
             -srcfolder build/dmg-staging -ov -format UDZO "$DMG"
           echo "DMG_PATH=${DMG}" >> "$GITHUB_ENV"
           echo "已生成 ${DMG}"
+
+      # 验证实际将要上传的 DMG，而不是只验证构建目录。Widget 构建失败时，
+      # bundle_app.sh 仍允许生成本地调试 App，但不能发布缺少小组件的 DMG。
+      - name: Verify Widget in DMG
+        run: |
+          set -euo pipefail
+          MOUNT="$(mktemp -d)"
+          cleanup() {
+            hdiutil detach "$MOUNT" -quiet 2>/dev/null || true
+            rmdir "$MOUNT" || true
+          }
+          trap cleanup EXIT
+          hdiutil attach "$DMG_PATH" -readonly -nobrowse -quiet -mountpoint "$MOUNT"
+          for APPEX in "$MOUNT/CableScope.app/Contents/PlugIns/"*.appex; do
+            [[ -d "$APPEX" ]] || continue
+            ID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APPEX/Contents/Info.plist" 2>/dev/null)" || continue
+            if [[ "$ID" == com.cablescope.app.widget ]]; then
+              echo "已验证 DMG 中的小组件：${APPEX##*/} ($ID)"
+              exit 0
+            fi
+          done
+          echo "::error::DMG 内的 CableScope.app/Contents/PlugIns 缺少 com.cablescope.app.widget"
+          exit 1
 
       # 公证需要全部 4 个 secrets；任一缺失则跳过并提示，不让流水线失败
       - name: Notarize DMG (skipped when secrets absent)
