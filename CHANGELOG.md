@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.0.0](https://github.com/tzzs/cablescope/compare/v0.6.2...v1.0.0) (2026-12-19)
+
+
+### ⚠ BREAKING CHANGES
+
+* **kit:** CableKit 公开 API 变更——服务协议与 `CableMonitor` 去掉 `throws`，`PowerSnapshot.adapterAmperageMA` 改名 `batteryAmperageMA`， `ChargingBottleneck` 枚举取值调整为 notConnected/paused/chargingWithinContract/ cableLikelyLimited/unknown。
+
+### Bug Fixes
+
+* **ci:** 避免分层检查扫描失败时误报通过 ([d172029](https://github.com/tzzs/cablescope/commit/d17202930b58f446f0646ed54a973ae332c3a4c1))
+* **ci:** 避免分层检查扫描失败时误报通过 ([16ef97b](https://github.com/tzzs/cablescope/commit/16ef97be199f14d7707cf540320fd31ac9412672))
+* **release:** verify the widget inside the published DMG ([9dcfe76](https://github.com/tzzs/cablescope/commit/9dcfe76fb38ea137faf996a29bf4737e8445c0c4))
+* **release:** verify the widget inside the published DMG ([fa0fbb1](https://github.com/tzzs/cablescope/commit/fa0fbb199846fb6d9291faabca4ab3e1512719f3))
+
+
+### Code Refactoring
+
+* **kit:** 收敛充电功率量纲与 5A 证据链，清理服务契约 ([#24](https://github.com/tzzs/cablescope/issues/24)) ([36aa183](https://github.com/tzzs/cablescope/commit/36aa1833b8614ed1732d9bb099c61273fbec4d07))
+
 ## [0.6.2](https://github.com/tzzs/cablescope/compare/v0.6.1...v0.6.2) (2026-10-18)
 
 
