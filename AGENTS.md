@@ -2,7 +2,7 @@
 
 Guidance for AI coding agents (Claude Code and other AGENTS.md-compatible tools) working in this repository.
 
-**This file only contains what a script cannot enforce.** Every rule that *can* be checked is checked — see "Checks" below. If a rule is not backed by a check, it is judgement, and it is stated here in the shortest correct form.
+Use the executable checks below for mechanically verifiable rules. This guide keeps the rationale and decisions those checks cannot validate.
 
 ## What this is
 
@@ -10,14 +10,7 @@ CableScope: a macOS menu bar tool that inspects connected USB-C/Thunderbolt cabl
 
 ## Checks
 
-All of these run in CI. Run `make check` locally before pushing.
-
-| command | enforces |
-| --- | --- |
-| `./scripts/check_layering.sh` | no IOKit / CoreGraphics / `system_profiler` / `Process()` outside `Sources/CableKit` |
-| `python3 scripts/check_localization.py` | every Chinese UI literal has an English entry; no dead entries |
-| `python3 scripts/check_contracts.py` | repo contracts not covered by the two above (rule names are the script's function names): no `throws` in service protocols, no `.xcstrings`, every `en.lproj` has a real table, the CLI has no table of its own, no `String(format:)` in App/Widget, every `.formatted()` carries a `.locale(...)`, `system_profiler` reads go through `TTLCache`, `usb-vendors.json` is well formed, release-please's load-bearing settings, the CLI formula installs into `libexec`, the two READMEs mirror each other, the rating engine's evidence chain, wording red lines |
-| `python3 scripts/check_coverage.py` | ≥80% line coverage over the deterministic logic — **the scope list lives in the script**, not here |
+Run `make check` before pushing: it runs the same layering, localization, and repository contract scripts as CI. The scripts define the rules and print the failing rule on error. CI also runs `scripts/check_coverage.py` against the deterministic logic; that script owns the threshold and scope.
 
 `make help` lists the day-to-day commands (`swift build`, `swift test`, `swift run CableScopeCLI <subcommand>`, bundling, `xcodegen`).
 

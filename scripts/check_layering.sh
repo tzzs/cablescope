@@ -17,7 +17,15 @@ check_pattern() {
     local pattern="$1"
     local description="$2"
     local hits
-    hits=$(grep -rnE "$pattern" "${CHECK_DIRS[@]}" --include="*.swift" 2>/dev/null || true)
+    if hits=$(grep -rnE "$pattern" "${CHECK_DIRS[@]}" --include="*.swift"); then
+        :
+    else
+        local status=$?
+        if [ "$status" -ne 1 ]; then
+            echo "Layering check could not scan the source (grep exit status $status)." >&2
+            exit 1
+        fi
+    fi
     if [ -n "$hits" ]; then
         echo "违反分层规则：$description"
         echo "$hits"
