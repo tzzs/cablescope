@@ -84,18 +84,29 @@ fi
 # *.lproj（不会钻进上面那个嵌套的 CableScope_CableScopeApp.bundle 里找，即便现在
 # 这个 bundle 本身也在 Contents/Resources/ 下，嵌套关系没变）；真正的 Xcode 原生
 # target 打包时资源直接编译进 Contents/Resources，没有这层嵌套，这里手动补一份
-# 形成同等效果——CableScopeApp 自己的 Localizable.xcstrings 才会在语言切换时生效。
+# 形成同等效果——CableScopeApp 自己的 Localizable.strings 才会在语言切换时生效。
 # 只平铺 CableScopeApp 自己的语言目录，CableKit 的文案走的是自建的 KitLocalization
 # （显式传 locale），不依赖这条路径。
-APP_RESOURCE_BUNDLE="$APP_DIR/Contents/Resources/CableScope_CableScopeApp.bundle/Contents/Resources"
-if [[ -d "$APP_RESOURCE_BUNDLE" ]]; then
-    shopt -s nullglob
-    for lproj in "$APP_RESOURCE_BUNDLE"/*.lproj; do
-        cp -R "$lproj" "$APP_DIR/Contents/Resources/"
-        echo "已平铺语言目录：$(basename "$lproj")"
-    done
-    shopt -u nullglob
+RESOURCES="$APP_DIR/Contents/Resources"
+APP_RESOURCE_BUNDLE="$RESOURCES/CableScope_CableScopeApp.bundle"
+# SwiftPM 既可能生成 macOS 嵌套布局，也可能把语言目录直接放在 bundle 根目录。
+if [[ -d "$APP_RESOURCE_BUNDLE/Contents/Resources" ]]; then
+    APP_RESOURCE_BUNDLE="$APP_RESOURCE_BUNDLE/Contents/Resources"
 fi
+for lproj in "$APP_RESOURCE_BUNDLE"/*.lproj; do
+    [[ -d "$lproj" ]] || continue
+    cp -R "$lproj" "$RESOURCES/"
+    echo "已平铺语言目录：$(basename "$lproj")"
+done
+
+# 签名前检查 SwiftUI 实际读取的位置。中文使用源文案，无独立 zh-Hans.lproj。
+for table in Localizable.strings Localizable.stringsdict; do
+    file="$RESOURCES/en.lproj/$table"
+    if [[ ! -f "$file" || ! -s "$file" ]]; then
+        echo "error: 缺少英文资源或文件为空：$file（来源：$APP_RESOURCE_BUNDLE）" >&2
+        exit 1
+    fi
+done
 
 # ---- 隐私清单（MAS 提审要求；DMG 分发同样无害）----
 if [[ -f "Packaging/privacy/PrivacyInfo.xcprivacy" ]]; then

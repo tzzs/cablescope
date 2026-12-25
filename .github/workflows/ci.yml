@@ -30,6 +30,9 @@ jobs:
         # 混着中文而全程绿灯。这一步就是那个缺失的报错点。
         run: ./scripts/check_localization.py
 
+      - name: Test flat and nested SwiftPM resource bundles
+        run: ./scripts/test_bundle_app.sh
+
       - name: Check repo contracts
         # 这些规则原先写在 AGENTS.md 的散文里，靠 review 记忆维持。每条规则都做过
         # "制造违规 → 检查必须失败"的变异证明，散文已删除。
@@ -45,6 +48,12 @@ jobs:
 
       - name: Enforce necessary logic coverage
         run: python3 scripts/check_coverage.py
+
+      - name: Check the bundled SwiftPM app
+        run: |
+          ./scripts/bundle_app.sh debug
+          codesign --verify --deep build/CableScope.app
+          plutil -lint build/CableScope.app/Contents/Resources/en.lproj/Localizable.{strings,stringsdict}
 
       - name: Install xcodegen
         run: brew install xcodegen
@@ -62,7 +71,10 @@ jobs:
             build CODE_SIGNING_ALLOWED=NO
           xcodebuild -project CableScope.xcodeproj -scheme CableScopeApp \
             -configuration AppStore -destination 'platform=macOS' \
+            -derivedDataPath "$RUNNER_TEMP/CableScope" \
             build CODE_SIGNING_ALLOWED=NO
+          APP="$RUNNER_TEMP/CableScope/Build/Products/AppStore/CableScopeApp.app"
+          plutil -lint "$APP/Contents/Resources/en.lproj/Localizable."{strings,stringsdict}
 
   pr-title:
     name: PR title (Conventional Commits)
