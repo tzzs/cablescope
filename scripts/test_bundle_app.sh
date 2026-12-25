@@ -34,7 +34,7 @@ chmod +x "$tmp/tools/swift" "$tmp/tools/codesign"
 
 bundle() {
     rm -f "$BIN_PATH_STUB/sign.log"
-    PATH="$tmp/tools" CODESIGN_IDENTITY="" SWIFT_BUILD_FLAGS=--disable-sandbox \
+    PATH="$tmp/tools" CODESIGN_IDENTITY="${2:-}" SWIFT_BUILD_FLAGS=--disable-sandbox \
         "$root/scripts/bundle_app.sh" "$1" > "$tmp/log" 2>&1
 }
 
@@ -59,8 +59,11 @@ for layout in flat nested both; do
     mkdir -p "$src/fr.lproj"
     cp -R Sources/CableScopeApp/Resources/en.lproj "$src/"
     echo 'extra locale' > "$src/fr.lproj/Other.strings"
-    bundle "$config" || fail "$layout: build"
+    identity=""
+    if [[ "$layout" == flat ]]; then identity="Test Identity"; fi
+    bundle "$config" "$identity" || fail "$layout: build"
     [[ -s "$BIN_PATH_STUB/sign.log" ]] || fail "$layout: signing skipped"
+    grep -Fq -- "--sign ${identity:--} " "$BIN_PATH_STUB/sign.log" || fail "$layout: signing identity"
     diff -r "$src/en.lproj" "$resources/en.lproj" || fail "$layout: main English"
     diff -r "$src/fr.lproj" "$resources/fr.lproj" || fail "$layout: extra locale"
     diff -r "$app" "$resources/$app_bundle" || fail "$layout: App bundle"

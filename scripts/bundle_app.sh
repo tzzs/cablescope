@@ -103,7 +103,7 @@ done
 for table in Localizable.strings Localizable.stringsdict; do
     file="$RESOURCES/en.lproj/$table"
     if [[ ! -f "$file" || ! -s "$file" ]]; then
-        echo "error: 缺少英文资源或文件为空：$file（来源：$APP_RESOURCE_BUNDLE）" >&2
+        echo "error: 缺少英文资源或文件为空：${file}（来源：${APP_RESOURCE_BUNDLE}）" >&2
         exit 1
     fi
 done
@@ -155,7 +155,7 @@ else
 fi
 
 if [[ -n "$CODESIGN_IDENTITY" ]]; then
-    echo "使用签名身份：$CODESIGN_IDENTITY（hardened runtime + trusted timestamp）"
+    echo "使用签名身份：${CODESIGN_IDENTITY}（hardened runtime + trusted timestamp）"
     codesign --force --deep --sign "$CODESIGN_IDENTITY" \
         --options runtime --timestamp "$APP_DIR"
 else
