@@ -93,7 +93,7 @@ jobs:
 
       # 验证实际将要上传的 DMG，而不是只验证构建目录。Widget 构建失败时，
       # bundle_app.sh 仍允许生成本地调试 App，但不能发布缺少小组件的 DMG。
-      - name: Verify Widget in DMG
+      - name: Verify app localization and Widget in DMG
         run: |
           set -euo pipefail
           MOUNT="$(mktemp -d)"
@@ -103,6 +103,15 @@ jobs:
           }
           trap cleanup EXIT
           hdiutil attach "$DMG_PATH" -readonly -nobrowse -quiet -mountpoint "$MOUNT"
+          # 必须在 Widget 检查的成功退出之前验证 Bundle.main，不能命中子 bundle 的同名表。
+          for table in Localizable.strings Localizable.stringsdict; do
+            file="$MOUNT/CableScope.app/Contents/Resources/en.lproj/$table"
+            if [[ ! -f "$file" || ! -s "$file" ]]; then
+              echo "::error::DMG 内缺少英文资源或文件为空：$file"
+              exit 1
+            fi
+            plutil -lint "$file"
+          done
           for APPEX in "$MOUNT/CableScope.app/Contents/PlugIns/"*.appex; do
             [[ -d "$APPEX" ]] || continue
             ID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APPEX/Contents/Info.plist" 2>/dev/null)" || continue
